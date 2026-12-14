@@ -1,6 +1,7 @@
 twitch-unfreeze.js application/javascript
 (function () {
   'use strict';
+  console.log('[Unfreeze] loaded');
   const STUCK_MS = 4000;     // how long frozen before acting
   const COOLDOWN_MS = 10000; // minimum gap between attempts
   let lastVideo = null, lastTime = -1, movedAt = Date.now(), actedAt = 0;
