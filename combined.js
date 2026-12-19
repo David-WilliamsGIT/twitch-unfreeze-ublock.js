@@ -6295,12 +6295,13 @@ twitch-videoad.js text/javascript
   const COOLDOWN_MS = 10000;
   let lastVideo = null, lastTime = -1, movedAt = Date.now(), actedAt = 0;
   let inputAt = 0, resumedAt = 0;
+      let ownPause = false;
   const noteInput = () => { inputAt = Date.now(); };
   document.addEventListener('pointerdown', noteInput, true);
   document.addEventListener('keydown', noteInput, true);
   document.addEventListener('pause', (e) => {
     const video = e.target;
-    if (video.tagName !== 'VIDEO' || Date.now() - inputAt < 2000) return;
+        if (ownPause || video.tagName !== 'VIDEO' || Date.now() - inputAt < 2000) return;
     setTimeout(() => {
       const now = Date.now();
       if (!video.paused || video.ended || now - inputAt < 3000 || now - resumedAt < COOLDOWN_MS) return;
@@ -6325,8 +6326,9 @@ twitch-videoad.js text/javascript
     if (now - movedAt >= STUCK_MS && now - actedAt >= COOLDOWN_MS) {
       actedAt = now;
       console.log('[Unfreeze] video stuck, pausing and playing');
+      ownPause = true;
       video.pause();
-      setTimeout(() => video.play().catch(() => {}), 300);
+      setTimeout(() => { ownPause = false; video.play().catch(() => {}); }, 300);
     }
   }, 1000);
 })();
