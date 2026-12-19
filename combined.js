@@ -6291,17 +6291,14 @@ twitch-videoad.js text/javascript
 (function () {
   'use strict';
   console.log('[Unfreeze] loaded');
-  const STUCK_MS = 4000;
-  const COOLDOWN_MS = 10000;
-  let lastVideo = null, lastTime = -1, movedAt = Date.now(), actedAt = 0;
+  const COOLDOWN_MS = 5000;
   let inputAt = 0, resumedAt = 0;
-      let ownPause = false;
   const noteInput = () => { inputAt = Date.now(); };
   document.addEventListener('pointerdown', noteInput, true);
   document.addEventListener('keydown', noteInput, true);
   document.addEventListener('pause', (e) => {
     const video = e.target;
-        if (ownPause || video.tagName !== 'VIDEO' || Date.now() - inputAt < 2000) return;
+    if (video.tagName !== 'VIDEO' || Date.now() - inputAt < 2000) return;
     setTimeout(() => {
       const now = Date.now();
       if (!video.paused || video.ended || now - inputAt < 3000 || now - resumedAt < COOLDOWN_MS) return;
@@ -6310,25 +6307,4 @@ twitch-videoad.js text/javascript
       video.play().catch(() => {});
     }, 1000);
   }, true);
-  setInterval(() => {
-    const video = document.querySelector('video');
-    const now = Date.now();
-    if (!video || video.paused || video.ended) {
-      movedAt = now;
-      return;
-    }
-    if (video !== lastVideo || video.currentTime !== lastTime) {
-      lastVideo = video;
-      lastTime = video.currentTime;
-      movedAt = now;
-      return;
-    }
-    if (now - movedAt >= STUCK_MS && now - actedAt >= COOLDOWN_MS) {
-      actedAt = now;
-      console.log('[Unfreeze] video stuck, pausing and playing');
-      ownPause = true;
-      video.pause();
-      setTimeout(() => { ownPause = false; video.play().catch(() => {}); }, 300);
-    }
-  }, 1000);
 })();
